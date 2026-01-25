@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    container_name: vulnerable-wallet
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./wallet.db:/app/wallet.db
+    restart: unless-stopped
