@@ -8,7 +8,6 @@ import (
 	"github.com/gofiber/fiber/v2"
 )
 
-// --- MIDDLEWARE (Fake Auth) ---
 func AuthMiddleware(c *fiber.Ctx) error {
 	// Gets User ID from Header but doesn't use it for authorization checks (creating the vulnerability)
 	userID := c.Get("X-User-ID")
