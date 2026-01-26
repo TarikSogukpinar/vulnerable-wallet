@@ -8,8 +8,6 @@ import (
 	"github.com/gofiber/fiber/v2"
 )
 
-// --- HANDLERS ---
-
 // 1. IDOR (Read)
 func GetWallet(c *fiber.Ctx) error {
 	id := c.Params("id")
@@ -39,7 +37,7 @@ func Transfer(c *fiber.Ctx) error {
 
 	// VULNERABILITY: Race Condition
 	// No DB transaction or locking mechanism used here.
-	
+
 	var sender models.Wallet
 	if err := database.DB.First(&sender, req.FromWalletID).Error; err != nil {
 		return c.Status(404).JSON(fiber.Map{"error": "Sender wallet not found"})
@@ -51,24 +49,24 @@ func Transfer(c *fiber.Ctx) error {
 	}
 
 	// Artificial Delay to make Race Condition easier to reproduce
-	time.Sleep(100 * time.Millisecond) 
+	time.Sleep(100 * time.Millisecond)
 
 	// Deduct and Add
 	var receiver models.Wallet
 	database.DB.First(&receiver, req.ToWalletID)
-	
+
 	sender.Balance -= req.Amount
 	receiver.Balance += req.Amount
-	
+
 	database.DB.Save(&sender)
 	database.DB.Save(&receiver)
 
 	// Record Transaction
 	database.DB.Create(&models.Transaction{
-		FromWalletID: sender.ID, 
-		ToWalletID: receiver.ID, 
-		Amount: req.Amount, 
-		Date: time.Now(),
+		FromWalletID: sender.ID,
+		ToWalletID:   receiver.ID,
+		Amount:       req.Amount,
+		Date:         time.Now(),
 	})
 
 	return c.JSON(fiber.Map{"status": "Transfer Successful", "remaining_balance": sender.Balance})
@@ -78,7 +76,7 @@ func Transfer(c *fiber.Ctx) error {
 func UpdateUser(c *fiber.Ctx) error {
 	id := c.Params("id")
 	var user models.User
-	
+
 	if err := database.DB.First(&user, id).Error; err != nil {
 		return c.Status(404).JSON(fiber.Map{"error": "User not found"})
 	}
